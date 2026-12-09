@@ -1,0 +1,101 @@
+/*
+ * Copyright 2020 Stripe, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { getEventarc } from 'firebase-admin/eventarc';
+import Stripe from 'stripe';
+
+export interface ExtensionConfig {
+  stripeSecretKey: string;
+  stripeWebhookSecret?: string;
+  productsCollectionPath: string;
+  customersCollectionPath: string;
+  stripeConfigCollectionPath?: string;
+  syncUsersOnCreate: boolean;
+  autoDeleteUsers: boolean;
+  minCheckoutInstances: number;
+}
+
+/**
+ * Kit change: the extension read its settings once at import time. A kit reads
+ * them from the instance's .env (loaded by the Firebase CLI) and from Secret
+ * Manager at runtime, so every value is read lazily, with the extension's
+ * defaults when a setting is missing.
+ */
+export const SECRET_NAMES = ['STRIPE_API_KEY', 'STRIPE_WEBHOOK_SECRET'];
+
+export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ExtensionConfig {
+  const min = Number(env.CREATE_CHECKOUT_SESSION_MIN_INSTANCES);
+  return {
+    stripeSecretKey: env.STRIPE_API_KEY as string,
+    stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
+    productsCollectionPath: env.PRODUCTS_COLLECTION || 'products',
+    customersCollectionPath: env.CUSTOMERS_COLLECTION || 'customers',
+    stripeConfigCollectionPath: env.STRIPE_CONFIG_COLLECTION || undefined,
+    syncUsersOnCreate: env.SYNC_USERS_ON_CREATE === 'Sync',
+    autoDeleteUsers: env.DELETE_STRIPE_CUSTOMERS === 'Auto delete',
+    // The extension's `Number(x) ?? 0` never fell back (NaN is not nullish).
+    minCheckoutInstances: Number.isFinite(min) && min > 0 ? Math.floor(min) : 0,
+  };
+}
+
+const config = new Proxy({} as ExtensionConfig, {
+  get: (_t, key: string) => (configFromEnv() as any)[key],
+});
+
+export const apiVersion = '2022-11-15';
+
+export function stripeHostOverride(env: NodeJS.ProcessEnv = process.env) {
+  if (!env.STRIPE_API_HOST) return {};
+  return {
+    host: env.STRIPE_API_HOST,
+    port: env.STRIPE_API_PORT ? Number(env.STRIPE_API_PORT) : undefined,
+    protocol: (env.STRIPE_API_PROTOCOL || 'https') as 'http' | 'https',
+  };
+}
+
+let stripeClient: Stripe | undefined;
+export function getStripe(): Stripe {
+  if (!stripeClient) {
+    const key = process.env.STRIPE_API_KEY;
+    if (!key) throw new Error('STRIPE_API_KEY is not set (Secret Manager secret for this kit).');
+    stripeClient = new Stripe(key, {
+      // Kept at the extension's API version so Firestore docs keep the same shape.
+      apiVersion: apiVersion as any,
+      // Register as a Stripe plugin: https://stripe.com/docs/building-plugins#setappinfo
+      appInfo: { name: 'firestore-stripe-payments-kit', version: '0.1.0' },
+      // Kit addition, for tests only: point the client at stripe-mock
+      // (STRIPE_API_HOST=localhost STRIPE_API_PORT=12111 STRIPE_API_PROTOCOL=http).
+      ...stripeHostOverride(),
+    });
+  }
+  return stripeClient;
+}
+
+/** Same name as the extension's export, created on first use. */
+export const stripe = new Proxy({} as Stripe, {
+  get: (_t, key: string) => (getStripe() as any)[key],
+});
+
+export const getEventChannel = () => {
+  return (
+    process.env.EVENTARC_CHANNEL &&
+    getEventarc().channel(process.env.EVENTARC_CHANNEL, {
+      allowedEventTypes: process.env.EXT_SELECTED_EVENTS,
+    })
+  );
+};
+
+export default config;

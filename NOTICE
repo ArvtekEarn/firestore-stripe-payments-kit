@@ -1,0 +1,10 @@
+firestore-stripe-payments-kit
+Copyright 2026 ArvtekEarn contributors.
+
+This product is a modified version of the "firestore-stripe-payments" Firebase Extension
+(https://github.com/invertase/stripe-firebase-extensions), Copyright 2020 Stripe, Inc.,
+maintained by Invertase until June 2026, licensed under the Apache License, Version 2.0.
+Changes: packaged as a Firebase function kit; firebase-functions 7 / firebase-admin 14 (modular
+API shim in src/admin.ts); settings read lazily from .env with the extension's defaults; Stripe
+client created on first use; secrets bound to every function; min-instances NaN fix.
+Not affiliated with or endorsed by Stripe, Invertase or Google.

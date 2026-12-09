@@ -1,0 +1,57 @@
+{
+  "name": "firestore-stripe-payments-kit",
+  "version": "0.1.0",
+  "description": "Maintained fork of the archived 'Run Payments with Stripe' Firebase Extension, as a Firebase function kit: same Firestore schema, current firebase-functions, Node 22+",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArvtekEarn/firestore-stripe-payments-kit.git"
+  },
+  "homepage": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit#readme",
+  "bugs": {
+    "url": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues"
+  },
+  "keywords": [
+    "firebase",
+    "stripe",
+    "firestore",
+    "firebase-extensions",
+    "cloud-functions",
+    "payments",
+    "subscriptions",
+    "firestore-stripe-payments",
+    "function-kit"
+  ],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": [
+    "lib",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "jest",
+    "smoke": "npm run build && node tests/smoke.js",
+    "test:integration": "bash integration/run.sh",
+    "prepublishOnly": "npm run build && npm test",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0",
+    "stripe": "17.7.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.0.0",
+    "jest": "^29.7.0",
+    "node-mocks-http": "^1.17.2",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.6.0"
+  }
+}
