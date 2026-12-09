@@ -16,9 +16,15 @@ Why it exists:
 What's different from the extension: Node 24 (the extension ran on Node 20), firebase-functions 7, firebase-admin 14,
 stripe-node 17 with the API version still pinned to `2022-11-15` so every Firestore document keeps the same shape.
 
-> Status: pre-release. Unit, smoke and emulator integration tests pass (see [Tests](#tests)); not yet deployed against
-> live Stripe. Not on npm yet: until it is, use
-> `"firestore-stripe-payments-kit": "github:ArvtekEarn/firestore-stripe-payments-kit"` in step 2 (it builds on install).
+> Status: 0.1.0 on [npm](https://www.npmjs.com/package/firestore-stripe-payments-kit). Unit, smoke and emulator
+> integration tests pass (see [Tests](#tests)); not yet deployed against live Stripe by us: try it on a staging
+> project or in Stripe test mode first.
+
+**Docs and migration guide:** https://arvtekearn.github.io/firestore-stripe-payments-kit/ (subscriptions, one-time
+payments, customer portal, webhooks, Firestore schema, Node 24, FAQ).
+
+**Need help migrating?** Open an [issue](https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new) with
+your setup (instance id, region, which features you use).
 
 ## Migrate from the extension in 10 minutes
 
