@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Use a newer Stripe API version with Run Payments with Stripe (STRIPE_API_VERSION)</title>
+<meta name="description" content="The Firebase Stripe extension is pinned to Stripe API 2022-11-15, so 100%-off promotion codes fail at Checkout. Kit 0.2.0 adds an opt-in STRIPE_API_VERSION setting and reads both object shapes.">
+<link rel="canonical" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">
+<meta property="og:type" content="article"><meta property="og:title" content="Use a newer Stripe API version with Run Payments with Stripe (STRIPE_API_VERSION)">
+<meta property="og:description" content="The Firebase Stripe extension is pinned to Stripe API 2022-11-15, so 100%-off promotion codes fail at Checkout. Kit 0.2.0 adds an opt-in STRIPE_API_VERSION setting and reads both object shapes."><meta property="og:url" content="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#635bff;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#8f88ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Use a newer Stripe API version with Run Payments with Stripe (STRIPE_API_VERSION)", "description": "The Firebase Stripe extension is pinned to Stripe API 2022-11-15, so 100%-off promotion codes fail at Checkout. Kit 0.2.0 adds an opt-in STRIPE_API_VERSION setting and reads both object shapes.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">API version</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
+<main>
+
+<h1>Use a newer Stripe API version</h1>
+<p class="lead">The extension sends every request with Stripe API version <code>2022-11-15</code> and offers no way to
+change it. From kit 0.2.0 you can opt in to a newer one with one line in the codebase <code>.env</code>. If you do
+nothing, the kit keeps <code>2022-11-15</code> and behaves exactly like the extension.</p>
+<h2>Why you might want it</h2>
+<ul>
+<li><strong>100%-off promotion codes.</strong> With <code>2022-11-15</code>, Checkout rejects a promotion code backed by a
+100%-off coupon in payment mode (&ldquo;This code is invalid&rdquo;). Stripe added
+<a href="https://docs.stripe.com/changelog/2023-08-16/no-cost-orders-checkout-session">no-cost orders in Checkout</a> in
+<code>2023-08-16</code>. Reported for the extension in
+<a href="https://github.com/firebase/firebase-tools/issues/10915">firebase-tools #10915</a> and in the archived repo
+(#717, #626, #715), never fixed there.</li>
+<li><strong>Newer Checkout and Billing features</strong> that only exist in recent versions.</li>
+</ul>
+<h2>How</h2>
+<p>In the codebase folder from the <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/#migrate">migration</a>, add one line to <code>.env</code>
+(or <code>.env.&lt;project-id&gt;</code>) and redeploy:</p>
+<pre><code># the newest version at the time of writing
+STRIPE_API_VERSION=2026-11-18.endive
+# or the smallest step that allows 100%-off orders
+# STRIPE_API_VERSION=2023-08-16</code></pre>
+<pre><code>npm install firestore-stripe-payments-kit@^0.2.0
+firebase deploy --only functions:ext-firestore-stripe-payments</code></pre>
+<p>Try it in Stripe test mode first. To go back, delete the line and deploy again. A value that is not a Stripe API
+version, or one older than <code>2022-11-15</code>, makes the functions fail with a clear error instead of guessing.</p>
+<h2>What the kit handles for you</h2>
+<p>Between <code>2022-11-15</code> and the newest version Stripe moved several fields the kit reads. The kit reads
+both shapes, so your Firestore documents keep the fields your app uses:</p>
+<table><tr><th>Stripe change</th><th>Since</th><th>What the kit does</th></tr>
+<tr><td><code>subscription.current_period_start/end</code> moved to the subscription items</td><td>2025-03-31.basil</td>
+<td>Still writes <code>current_period_start</code> / <code>current_period_end</code> on the subscription doc (from the first item)</td></tr>
+<tr><td><code>invoice.subscription</code> moved to <code>invoice.parent.subscription_details</code></td><td>basil</td>
+<td>Invoice still stored under <code>subscriptions/{id}/invoices</code>; the stored invoice also gets the old
+<code>subscription</code> field</td></tr>
+<tr><td><code>invoice.payment_intent</code> removed (now <code>invoice.payments</code>)</td><td>basil</td>
+<td>Looks up the invoice's PaymentIntent (one extra API call per invoice event), keeps the <code>payments/{id}</code>
+key and adds <code>payment_intent</code> to the stored invoice</td></tr>
+<tr><td>Invoice line <code>price</code> moved to <code>pricing.price_details</code></td><td>basil</td>
+<td>Same <code>prices</code> references on the payment doc</td></tr>
+<tr><td>Expand <code>latest_invoice.payment_intent</code> removed</td><td>basil</td>
+<td>Mobile subscriptions read the client secret from <code>latest_invoice.confirmation_secret</code>; same
+<code>paymentIntentClientSecret</code> field</td></tr>
+<tr><td><code>payment_method_types</code> refused on Checkout Session, PaymentIntent and SetupIntent create</td>
+<td>2026-09-30.endive</td><td><code>payment_method_types</code> in your <code>checkout_sessions</code> doc is sent as
+<code>allowed_payment_method_types</code></td></tr>
+<tr><td>Paid-in-full Checkout Session has no PaymentIntent (no-cost order)</td><td>2023-08-16</td>
+<td>Writes <code>payments/{session id}</code> with <code>status: "succeeded"</code>, <code>amount: 0</code>,
+<code>no_payment_required: true</code> and the line items</td></tr>
+</table>
+<h2>Your webhook endpoint can stay as it is</h2>
+<p>Stripe formats webhook events with the API version set on the <em>endpoint</em> in the Dashboard, not with
+<code>STRIPE_API_VERSION</code>. The kit reads both shapes, so the existing endpoint (same URL, same signing secret)
+keeps working. If you create a new endpoint with the newer version instead, it gets a new signing secret: update
+<code>STRIPE_WEBHOOK_SECRET</code> in Secret Manager before switching.</p>
+<h2>What changes in your documents</h2>
+<ul>
+<li>Objects stored as Stripe sends them follow your new version: the <code>items</code> array of a subscription doc,
+invoice docs, and PaymentIntent docs in <code>payments</code>. For example, since <code>2025-09-30.clover</code> a
+discount's coupon is under <code>discount.source.coupon</code>. If your app reads fields inside these raw objects, check
+them against the <a href="https://docs.stripe.com/changelog">Stripe changelog</a>.</li>
+<li>Fields the kit builds itself (<code>status</code>, <code>role</code>, <code>price</code>, <code>prices</code>,
+<code>current_period_*</code>, <code>cancel_at_period_end</code>, ...) keep their name and type.</li>
+<li>Other parameters you put in a <code>checkout_sessions</code> doc are passed to Stripe as they are: use values your
+version accepts (e.g. <code>ui_mode</code> values changed in <code>2026-03-25.dahlia</code>).</li>
+<li>Mobile ephemeral keys are created with the same API version; test the mobile flow in test mode.</li>
+</ul>
+<h2>Tested how</h2>
+<p>Unit tests run every reader on the same subscription, invoice and Checkout Session in the <code>2022-11-15</code>
+and <code>2026-11-18.endive</code> shapes. The Firebase Emulator Suite tests run twice in CI: with
+<a href="https://github.com/stripe/stripe-mock">stripe-mock</a> v0.152.0 on the default version, and with stripe-mock
+v0.207.0 (which rejects parameters Stripe removed) on <code>2026-11-18.endive</code>. They check the
+<code>Stripe-Version</code> header and the promotion code sent to Checkout. stripe-mock does not apply Stripe's business
+rules, so whether a given coupon is accepted is only proven against Stripe itself, in test mode.</p>
+<p><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/#migrate">Migrate in 10 minutes &rarr;</a></p>
+
+<p class="help"><strong>Need help migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with your setup (instance id, region, which features you use).</p>
+</main>
+<footer>Community fork of the Run Payments with Stripe Firebase Extension (Apache-2.0). Not affiliated with Firebase,
+Google, Stripe or Invertase. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a></footer>
+</body></html>
