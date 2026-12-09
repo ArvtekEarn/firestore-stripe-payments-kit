@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firebase Extensions shutdown on 31 March 2027: what happens to Run Payments with Stripe</title>
+<meta name="description" content="What the Firebase Extensions deprecation means for the Run Payments with Stripe extension: it keeps running, but after 31 March 2027 you cannot update, reconfigure, uninstall or export it.">
+<link rel="canonical" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">
+<meta property="og:type" content="article"><meta property="og:title" content="Firebase Extensions shutdown on 31 March 2027: what happens to Run Payments with Stripe">
+<meta property="og:description" content="What the Firebase Extensions deprecation means for the Run Payments with Stripe extension: it keeps running, but after 31 March 2027 you cannot update, reconfigure, uninstall or export it."><meta property="og:url" content="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#635bff;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#8f88ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Firebase Extensions shutdown on 31 March 2027: what happens to Run Payments with Stripe", "description": "What the Firebase Extensions deprecation means for the Run Payments with Stripe extension: it keeps running, but after 31 March 2027 you cannot update, reconfigure, uninstall or export it.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
+<main>
+
+<h1>Firebase Extensions shut down on 31 March 2027: what it means for Stripe payments</h1>
+<p class="lead">Short version: your payments keep working after the date, but the extension becomes frozen. Export its
+config before 31 March 2027, whatever you decide.</p>
+<h2>What Firebase says</h2>
+<blockquote>&ldquo;The Firebase Extensions service is deprecated and will shut down on March 31, 2027. While
+already-installed extensions will execute indefinitely, key management features will no longer be available after
+this date.&rdquo; &mdash; <a href="https://firebase.google.com/docs/extensions/faq-and-troubleshooting">Firebase Extensions Deprecation FAQ</a></blockquote>
+<blockquote>&ldquo;After March 31, 2027, you will lose all ability to update, reconfigure, or uninstall these
+extensions through the Firebase console or CLI. You will also lose the ability to download your existing extension
+configurations to aid in migrating to a function kit.&rdquo;</blockquote>
+<h2>Stay or move?</h2>
+<table><tr><th></th><th>Leave the extension</th><th>Move to the kit</th></tr>
+<tr><td>After 31 Mar 2027</td><td>Keeps running</td><td>Keeps running</td></tr>
+<tr><td>Change a setting, rotate the Stripe key</td><td>Impossible</td><td>Edit <code>.env</code> or the secret, redeploy</td></tr>
+<tr><td>Export the config later</td><td>Impossible</td><td>n/a</td></tr>
+<tr><td>Bug and security fixes</td><td>None since June 2026 (repo archived)</td><td>Maintained</td></tr>
+<tr><td>Runtime</td><td>Node 20 (past deploy cut-off)</td><td>Node 24</td></tr>
+<tr><td>Work</td><td>None now; a forced migration later, without the export tool</td><td>About 10 minutes now</td></tr>
+</table>
+<p>Rotating a leaked Stripe key is the case that hurts: with a frozen extension you cannot change the secret it uses.</p>
+<h2>The minimum to do before the date</h2>
+<pre><code>firebase experiments:enable extMigrationFeatures
+firebase ext:export --mode functions --instance firestore-stripe-payments --outputDir stripe-payments</code></pre>
+<p>That saves your configuration as a functions codebase. You can then <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/#migrate">finish the migration</a>
+now or later.</p>
+<h2>Is there an official replacement?</h2>
+<p>Firebase publishes function kits for its own extensions. As of 2026-12-09, there is none for Run Payments with
+Stripe, which was maintained by Stripe and then Invertase. This kit is a community fork of that code (Apache-2.0);
+it is not affiliated with Firebase, Google, Stripe or Invertase.</p>
+
+<p class="help"><strong>Need help migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with your setup (instance id, region, which features you use).</p>
+</main>
+<footer>Community fork of the Run Payments with Stripe Firebase Extension (Apache-2.0). Not affiliated with Firebase,
+Google, Stripe or Invertase. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a></footer>
+</body></html>

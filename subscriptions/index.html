@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stripe subscriptions on Firebase after the extension shutdown</title>
+<meta name="description" content="Keep Stripe subscriptions, trials and stripeRole custom claims working on Firebase after the Run Payments with Stripe extension: same checkout_sessions and subscriptions documents, maintained functions.">
+<link rel="canonical" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">
+<meta property="og:type" content="article"><meta property="og:title" content="Stripe subscriptions on Firebase after the extension shutdown">
+<meta property="og:description" content="Keep Stripe subscriptions, trials and stripeRole custom claims working on Firebase after the Run Payments with Stripe extension: same checkout_sessions and subscriptions documents, maintained functions."><meta property="og:url" content="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#635bff;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#8f88ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Stripe subscriptions on Firebase after the extension shutdown", "description": "Keep Stripe subscriptions, trials and stripeRole custom claims working on Firebase after the Run Payments with Stripe extension: same checkout_sessions and subscriptions documents, maintained functions.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
+<main>
+
+<h1>Subscriptions with Stripe and Firebase, without the extension</h1>
+<p class="lead">If your app sells subscriptions through the Run Payments with Stripe extension, the kit keeps the same
+flow: your client writes a checkout session document, the function fills in the Stripe Checkout URL, and webhooks keep
+<code>customers/{uid}/subscriptions</code> up to date.</p>
+<h2>The flow, unchanged</h2>
+<pre><code>// client (web), same code as with the extension
+const ref = await addDoc(collection(db, 'customers', uid, 'checkout_sessions'), {
+  price: 'price_123',
+  success_url: window.location.origin,
+  cancel_url: window.location.origin,
+});
+onSnapshot(ref, (snap) =&gt; {
+  const { url, error } = snap.data();
+  if (url) window.location.assign(url);
+});</code></pre>
+<p><code>mode</code> defaults to <code>"subscription"</code>, as before. The supported fields are the extension's:
+<code>trial_period_days</code>, <code>line_items</code>, <code>allow_promotion_codes</code>,
+<code>promotion_code</code>, <code>automatic_tax</code>, <code>tax_rates</code>, <code>tax_id_collection</code>,
+<code>metadata</code>, <code>locale</code>, <code>payment_method_collection</code>, and the rest.</p>
+<h2>Subscription documents</h2>
+<p><code>customer.subscription.created</code>, <code>.updated</code> and <code>.deleted</code> events write
+<code>customers/{uid}/subscriptions/{subscriptionId}</code> with the same fields as the extension
+(<code>status</code>, <code>price</code>, <code>prices</code>, <code>items</code>, <code>current_period_start</code>,
+<code>current_period_end</code>, <code>cancel_at_period_end</code>, <code>trial_end</code>, ...). The Stripe API version
+stays pinned to <code>2022-11-15</code>, so the shape of these documents does not change.</p>
+<h2>Custom claims (stripeRole)</h2>
+<p>Set <code>firebaseRole</code> in a Stripe product's metadata, as before: the kit sets the
+<code>stripeRole</code> custom claim on the user when the subscription is active and clears it when it ends. Security
+rules and client checks that read <code>request.auth.token.stripeRole</code> keep working.</p>
+<h2>Client SDK</h2>
+<p><code>@invertase/firestore-stripe-payments</code> (<code>getProducts</code>, <code>createCheckoutSession</code>,
+<code>onCurrentUserSubscriptionUpdate</code>) talks to Firestore only, so it works with the kit unchanged.</p>
+<p><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/#migrate">Migrate in 10 minutes &rarr;</a></p>
+
+<p class="help"><strong>Need help migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with your setup (instance id, region, which features you use).</p>
+</main>
+<footer>Community fork of the Run Payments with Stripe Firebase Extension (Apache-2.0). Not affiliated with Firebase,
+Google, Stripe or Invertase. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a></footer>
+</body></html>
