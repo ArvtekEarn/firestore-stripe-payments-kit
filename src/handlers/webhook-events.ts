@@ -27,6 +27,7 @@ import {
   insertPriceRecord,
   insertTaxRateRecord,
   manageSubscriptionStatusChange,
+  handleCheckoutSessionEvent,
 } from '../utils';
 
 export const handleWebhookEvents = async (
@@ -116,34 +117,9 @@ export const handleWebhookEvents = async (
         case 'checkout.session.completed':
         case 'checkout.session.async_payment_succeeded':
         case 'checkout.session.async_payment_failed':
-          const checkoutSession = event.data.object as Stripe.Checkout.Session;
-          if (checkoutSession.mode === 'subscription') {
-            const subscriptionId = checkoutSession.subscription as string;
-            await manageSubscriptionStatusChange(
-              subscriptionId,
-              checkoutSession.customer as string,
-              true,
-            );
-          } else {
-            const paymentIntentId = checkoutSession.payment_intent as string;
-            const paymentIntent =
-              await stripe.paymentIntents.retrieve(paymentIntentId);
-            await insertPaymentRecord(paymentIntent, checkoutSession);
-          }
-          if (checkoutSession.tax_id_collection?.enabled) {
-            const customersSnap = await admin
-              .firestore()
-              .collection(config.customersCollectionPath)
-              .where('stripeId', '==', checkoutSession.customer as string)
-              .get();
-            if (customersSnap.size === 1) {
-              customersSnap.docs[0].ref.set(
-                // @ts-ignore
-                checkoutSession.customer_details,
-                { merge: true },
-              );
-            }
-          }
+          await handleCheckoutSessionEvent(
+            event.data.object as Stripe.Checkout.Session,
+          );
           break;
         case 'invoice.paid':
         case 'invoice.payment_succeeded':

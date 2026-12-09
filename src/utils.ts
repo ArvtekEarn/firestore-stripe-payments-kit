@@ -25,6 +25,12 @@ import {
 import * as logs from './logs';
 import config from './config';
 import { stripe } from './config';
+import {
+  invoiceLinePrice,
+  invoicePaymentIntentId,
+  invoiceSubscriptionId,
+  subscriptionPeriod,
+} from './compat';
 import Stripe from 'stripe';
 import { Timestamp } from 'firebase-admin/firestore';
 
@@ -156,6 +162,7 @@ export const manageSubscriptionStatusChange = async (
     );
   }
   const product: Stripe.Product = price.product as Stripe.Product;
+  const period = subscriptionPeriod(subscription);
   const role = product.metadata.firebaseRole ?? null;
   // Get reference to subscription doc in Cloud Firestore.
   const subsDbRef = customersSnap.docs[0].ref
@@ -190,12 +197,13 @@ export const manageSubscriptionStatusChange = async (
     canceled_at: subscription.canceled_at
       ? Timestamp.fromMillis(subscription.canceled_at * 1000)
       : null,
-    current_period_start: Timestamp.fromMillis(
-      subscription.current_period_start * 1000,
-    ),
-    current_period_end: Timestamp.fromMillis(
-      subscription.current_period_end * 1000,
-    ),
+    // Kit: top-level before basil (2025-03-31), on the items after; same Firestore field either way.
+    current_period_start: (period.start != null
+      ? Timestamp.fromMillis(period.start * 1000)
+      : null) as Timestamp,
+    current_period_end: (period.end != null
+      ? Timestamp.fromMillis(period.end * 1000)
+      : null) as Timestamp,
     created: Timestamp.fromMillis(subscription.created * 1000),
     ended_at: subscription.ended_at
       ? Timestamp.fromMillis(subscription.ended_at * 1000)
@@ -318,31 +326,40 @@ export const insertInvoiceRecord = async (invoice: Stripe.Invoice) => {
   if (customersSnap.size !== 1) {
     throw new Error('User not found!');
   }
-  // Write to invoice to a subcollection on the subscription doc.
-  await customersSnap.docs[0].ref
-    .collection('subscriptions')
-    .doc(invoice.subscription as string)
-    .collection('invoices')
-    .doc(invoice.id)
-    .set(invoice);
+  // Kit: read both shapes (basil+ moved subscription, payment_intent and line prices).
+  const subscriptionId = invoiceSubscriptionId(invoice);
+  const paymentIntentId = await invoicePaymentIntentId(invoice);
+  // Write to invoice to a subcollection on the subscription doc. A newer-version invoice also gets
+  // the two old top-level fields, so app code reading invoice.subscription / payment_intent keeps working.
+  // One-off invoices (no subscription) only update the payment below (the extension threw here).
+  if (subscriptionId) {
+    const invoiceData: any = { ...invoice };
+    if (!('subscription' in invoice)) invoiceData.subscription = subscriptionId;
+    if (!('payment_intent' in invoice)) invoiceData.payment_intent = paymentIntentId;
+    await customersSnap.docs[0].ref
+      .collection('subscriptions')
+      .doc(subscriptionId)
+      .collection('invoices')
+      .doc(invoice.id)
+      .set(invoiceData);
+  }
 
-  const prices = [];
+  const prices: any[] = [];
   for (const item of invoice.lines.data) {
+    const { price, product } = invoiceLinePrice(item);
+    if (!price || !product) continue;
     prices.push(
-      // @ts-ignore
       admin
         .firestore()
         .collection(config.productsCollectionPath)
-        // @ts-ignore
-        .doc(item.price.product as string)
+        .doc(product)
         .collection('prices')
-        // @ts-ignore
-        .doc(item.price.id),
+        .doc(price),
     );
   }
 
   // An Invoice object does not always have an associated Payment Intent
-  const recordId: string = (invoice.payment_intent as string) ?? invoice.id;
+  const recordId: string = paymentIntentId ?? invoice.id;
 
   // Update subscription payment with price data
   await customersSnap.docs[0].ref
@@ -420,5 +437,67 @@ export const deleteProductOrPrice = async (
       .doc(pr.id)
       .delete();
     logs.firestoreDocDeleted('prices', pr.id);
+  }
+};
+
+/**
+ * Kit addition (0.2.0): checkout.session.completed / async_payment_* for one Checkout Session.
+ * Shared by the deployed webhook function and handlers/webhook-events.ts.
+ *
+ * A payment-mode session paid in full by a 100%-off promotion code (allowed from API version
+ * 2023-08-16, see firebase-tools#10915) has no PaymentIntent: payment_status is
+ * 'no_payment_required' and payment_intent is null. The extension called
+ * paymentIntents.retrieve(null) and failed; the kit writes a payment record under the session id
+ * instead, with status 'succeeded' and amount 0, so apps that list succeeded payments see the order.
+ */
+export const handleCheckoutSessionEvent = async (
+  checkoutSession: Stripe.Checkout.Session,
+) => {
+  if (checkoutSession.mode === 'subscription') {
+    await manageSubscriptionStatusChange(
+      checkoutSession.subscription as string,
+      checkoutSession.customer as string,
+      true,
+    );
+  } else if (checkoutSession.payment_intent) {
+    const paymentIntent = await stripe.paymentIntents.retrieve(
+      checkoutSession.payment_intent as string,
+    );
+    await insertPaymentRecord(paymentIntent, checkoutSession);
+  } else if (
+    checkoutSession.mode === 'payment' &&
+    checkoutSession.payment_status === 'no_payment_required'
+  ) {
+    const s: any = checkoutSession;
+    const record: any = {
+      id: s.id,
+      object: 'checkout.session',
+      no_payment_required: true,
+      status: 'succeeded',
+      amount: s.amount_total ?? 0,
+      amount_received: 0,
+      currency: s.currency ?? null,
+      customer: s.customer,
+      created: s.created ?? Math.floor(Date.now() / 1000),
+      livemode: s.livemode ?? false,
+      metadata: s.metadata ?? {},
+      total_details: s.total_details ?? null,
+      payment_status: s.payment_status,
+    };
+    await insertPaymentRecord(record as Stripe.PaymentIntent, checkoutSession);
+  }
+  if (checkoutSession.tax_id_collection?.enabled) {
+    const customersSnap = await admin
+      .firestore()
+      .collection(config.customersCollectionPath)
+      .where('stripeId', '==', checkoutSession.customer as string)
+      .get();
+    if (customersSnap.size === 1) {
+      customersSnap.docs[0].ref.set(
+        // @ts-ignore
+        checkoutSession.customer_details,
+        { merge: true },
+      );
+    }
   }
 };

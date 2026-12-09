@@ -55,7 +55,37 @@ const config = new Proxy({} as ExtensionConfig, {
   get: (_t, key: string) => (configFromEnv() as any)[key],
 });
 
-export const apiVersion = '2022-11-15';
+/** The extension's API version. Firestore docs keep the extension's shape with it. */
+export const PINNED_API_VERSION = '2022-11-15';
+/** Kept for code that imported it: the default version, not necessarily the one in use. */
+export const apiVersion = PINNED_API_VERSION;
+
+const API_VERSION_RE = /^\d{4}-\d{2}-\d{2}(\.[a-z]+)?$/;
+
+/**
+ * Kit addition (0.2.0): opt-in STRIPE_API_VERSION in the codebase .env, e.g. 2026-11-18.endive.
+ * Unset or empty: the extension's 2022-11-15, so nothing changes for existing installs.
+ */
+export function stripeApiVersion(env: NodeJS.ProcessEnv = process.env): string {
+  const v = (env.STRIPE_API_VERSION || '').trim();
+  if (!v) return PINNED_API_VERSION;
+  if (!API_VERSION_RE.test(v)) {
+    throw new Error(
+      `STRIPE_API_VERSION "${v}" is not a Stripe API version (expected e.g. 2026-11-18.endive or 2023-08-16).`,
+    );
+  }
+  if (v.slice(0, 10) < PINNED_API_VERSION) {
+    throw new Error(
+      `STRIPE_API_VERSION "${v}" is older than ${PINNED_API_VERSION}, the oldest version this kit supports.`,
+    );
+  }
+  return v;
+}
+
+/** True when the configured API version is `date` (YYYY-MM-DD) or newer. */
+export function apiVersionAtLeast(date: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  return stripeApiVersion(env).slice(0, 10) >= date;
+}
 
 export function stripeHostOverride(env: NodeJS.ProcessEnv = process.env) {
   if (!env.STRIPE_API_HOST) return {};
@@ -66,22 +96,30 @@ export function stripeHostOverride(env: NodeJS.ProcessEnv = process.env) {
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const KIT_VERSION: string = require('../package.json').version;
+
 let stripeClient: Stripe | undefined;
 export function getStripe(): Stripe {
   if (!stripeClient) {
     const key = process.env.STRIPE_API_KEY;
     if (!key) throw new Error('STRIPE_API_KEY is not set (Secret Manager secret for this kit).');
     stripeClient = new Stripe(key, {
-      // Kept at the extension's API version so Firestore docs keep the same shape.
-      apiVersion: apiVersion as any,
+      // The extension's version unless STRIPE_API_VERSION opts in to a newer one.
+      apiVersion: stripeApiVersion() as any,
       // Register as a Stripe plugin: https://stripe.com/docs/building-plugins#setappinfo
-      appInfo: { name: 'firestore-stripe-payments-kit', version: '0.1.0' },
+      appInfo: { name: 'firestore-stripe-payments-kit', version: KIT_VERSION },
       // Kit addition, for tests only: point the client at stripe-mock
       // (STRIPE_API_HOST=localhost STRIPE_API_PORT=12111 STRIPE_API_PROTOCOL=http).
       ...stripeHostOverride(),
     });
   }
   return stripeClient;
+}
+
+/** Tests only: drop the cached client so the next call reads the env again. */
+export function resetStripeClient() {
+  stripeClient = undefined;
 }
 
 /** Same name as the extension's export, created on first use. */

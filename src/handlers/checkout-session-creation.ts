@@ -18,7 +18,8 @@ import { admin } from '../admin';
 import * as functions from 'firebase-functions/v1';
 import Stripe from 'stripe';
 import * as logs from '../logs';
-import config, { apiVersion, stripe } from '../config';
+import config, { stripe, stripeApiVersion } from '../config';
+import { latestInvoiceSecret, paymentMethodTypesParam } from '../compat';
 import { Timestamp } from 'firebase-admin/firestore';
 import { createCustomerRecord } from '../utils';
 
@@ -125,9 +126,8 @@ export const handleCheckoutSessionCreation = async (
         phone_number_collection,
         ...(expires_at && { expires_at }),
       };
-      if (payment_method_types) {
-        sessionCreateParams.payment_method_types = payment_method_types;
-      }
+      // Kit: allowed_payment_method_types from API version 2026-09-30.endive on.
+      Object.assign(sessionCreateParams, paymentMethodTypesParam(payment_method_types));
       if (mode === 'subscription') {
         sessionCreateParams.payment_method_collection =
           payment_method_collection;
@@ -195,7 +195,7 @@ export const handleCheckoutSessionCreation = async (
         { merge: true },
       );
     } else if (client === 'mobile') {
-      let paymentIntentClientSecret = null;
+      let paymentIntentClientSecret: string | null = null;
       let setupIntentClientSecret = null;
       if (mode === 'payment') {
         if (!amount || !currency) {
@@ -211,7 +211,10 @@ export const handleCheckoutSessionCreation = async (
           ...(setup_future_usage && { setup_future_usage }),
         };
         if (payment_method_types) {
-          paymentIntentCreateParams.payment_method_types = payment_method_types;
+          Object.assign(
+            paymentIntentCreateParams,
+            paymentMethodTypesParam(payment_method_types),
+          );
         } else {
           paymentIntentCreateParams.automatic_payment_methods =
             automatic_payment_methods;
@@ -225,31 +228,31 @@ export const handleCheckoutSessionCreation = async (
         const setupIntent = await stripe.setupIntents.create({
           customer,
           metadata,
-          payment_method_types: payment_method_types ?? ['card'],
+          ...paymentMethodTypesParam(payment_method_types ?? ['card']),
         });
         // @ts-ignore
         setupIntentClientSecret = setupIntent.client_secret;
       } else if (mode === 'subscription') {
+        // Kit: basil (2025-03-31) replaced latest_invoice.payment_intent with confirmation_secret.
+        const secret = latestInvoiceSecret();
         const subscription = await stripe.subscriptions.create({
           customer,
           items: [{ price }],
           trial_period_days: trial_period_days,
           payment_behavior: 'default_incomplete',
-          expand: ['latest_invoice.payment_intent'],
+          expand: [secret.expand],
           metadata: {
             firebaseUserUID: context.params.id,
           },
         });
 
-        paymentIntentClientSecret =
-          // @ts-ignore
-          subscription.latest_invoice.payment_intent.client_secret;
+        paymentIntentClientSecret = secret.read(subscription);
       } else {
         throw new Error(`Mode '${mode} is not supported for 'client:mobile'!`);
       }
       const ephemeralKey = await stripe.ephemeralKeys.create(
         { customer },
-        { apiVersion: apiVersion },
+        { apiVersion: stripeApiVersion() },
       );
       await snap.ref.set(
         {

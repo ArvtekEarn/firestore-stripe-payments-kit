@@ -1,13 +1,13 @@
 {
   "name": "firestore-stripe-payments-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Maintained fork of the archived 'Run Payments with Stripe' Firebase Extension, as a Firebase function kit: same Firestore schema, current firebase-functions, Node 22+",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ArvtekEarn/firestore-stripe-payments-kit.git"
   },
-  "homepage": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit#readme",
+  "homepage": "https://arvtekearn.github.io/firestore-stripe-payments-kit/",
   "bugs": {
     "url": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues"
   },
@@ -20,12 +20,14 @@
     "payments",
     "subscriptions",
     "firestore-stripe-payments",
-    "function-kit"
+    "function-kit",
+    "stripe-api-version"
   ],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "files": [
     "lib",
+    "CHANGELOG.md",
     "LICENSE",
     "NOTICE",
     "README.md"

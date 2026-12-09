@@ -1,7 +1,7 @@
 // Ports of the original webhookevents/{handleWebhookEvents,subscriptions}.test.ts (both were skipped
 // upstream because they needed a live Stripe account + stripe-cli). Here events are signed locally
 // with the webhook secret, exactly like Stripe signs them, and follow-up API calls go to stripe-mock.
-import { db, stripe, createUser, waitFor, waitForField, sendWebhook } from './helpers';
+import { db, stripe, createUser, waitFor, waitForField, sendWebhook, NEW_SHAPES } from './helpers';
 
 const product = (id: string, extra = {}) => ({
   id, object: 'product', active: true, name: 'Pro plan', description: null, images: [],
@@ -102,5 +102,56 @@ describe('handleWebhookEvents', () => {
     });
     const d = await waitForField(ref.collection('payments').doc(pi.id), 'items');
     expect(Array.isArray(d.items)).toBe(true);
+  });
+
+  test('invoice.paid in the basil+ shape (parent.subscription_details, pricing.price_details)', async () => {
+    const user = await createUser();
+    const ref = db.collection('customers').doc(user.uid);
+    const { stripeId } = await waitForField(ref, 'stripeId');
+    // No payment_intent field and no payments list: the kit asks Stripe (stripe-mock) for the payments.
+    await sendWebhook('invoice.paid', {
+      id: 'in_new', object: 'invoice', customer: stripeId, amount_due: 900,
+      parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_new', metadata: {} } },
+      lines: { data: [{ pricing: { type: 'price_details', price_details: { price: 'price_b', product: 'prod_b' } } }] },
+    });
+    const inv = await waitForField(ref.collection('subscriptions').doc('sub_new').collection('invoices').doc('in_new'), 'id');
+    expect(inv.subscription).toBe('sub_new');
+    expect('payment_intent' in inv).toBe(true);
+    // The payment record is keyed by the PaymentIntent when Stripe returns one, else by the invoice id.
+    const key = inv.payment_intent ?? 'in_new';
+    const p = await waitForField(ref.collection('payments').doc(key), 'prices');
+    expect(p.prices[0].path).toBe('products/prod_b/prices/price_b');
+  });
+
+  test('checkout.session.completed for a 100%-off order (no PaymentIntent) writes a succeeded payment', async () => {
+    const user = await createUser();
+    const ref = db.collection('customers').doc(user.uid);
+    const { stripeId } = await waitForField(ref, 'stripeId');
+    const r = await sendWebhook('checkout.session.completed', {
+      id: 'cs_free', object: 'checkout.session', mode: 'payment', customer: stripeId, payment_intent: null,
+      payment_status: 'no_payment_required', status: 'complete', amount_total: 0, amount_subtotal: 900,
+      currency: 'eur', created: 1765000000, metadata: {}, total_details: { amount_discount: 900 },
+    });
+    expect(r.body).toContain('received');
+    expect(r.body).not.toContain('failed');
+    const d = await waitForField(ref.collection('payments').doc('cs_free'), 'items');
+    expect(d.status).toBe('succeeded');
+    expect(d.amount).toBe(0);
+    expect(d.no_payment_required).toBe(true);
+  });
+
+  test('subscription doc has current_period_* in this shape too', async () => {
+    const fixture: any = await stripe.subscriptions.retrieve('sub_it2', { expand: ['items.data.price.product'] });
+    expect(NEW_SHAPES ? fixture.items.data[0].current_period_end : fixture.current_period_end).toBeDefined();
+    // stripe-mock returns the same customer id every time: unmap it from the earlier test's user.
+    const prev = await db.collection('customers').where('stripeId', '==', fixture.customer).get();
+    await Promise.all(prev.docs.map((d) => d.ref.set({ stripeId: 'cus_unmapped' }, { merge: true })));
+    const user = await createUser();
+    const ref = db.collection('customers').doc(user.uid);
+    await waitForField(ref, 'stripeId');
+    await ref.set({ stripeId: fixture.customer }, { merge: true });
+    await sendWebhook('customer.subscription.updated', { id: fixture.id, object: 'subscription', customer: fixture.customer });
+    const d = await waitForField(ref.collection('subscriptions').doc(fixture.id), 'current_period_end');
+    expect(d.current_period_end).not.toBeNull();
   });
 });

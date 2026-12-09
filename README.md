@@ -14,14 +14,16 @@ Why it exists:
   ([Firebase FAQ](https://firebase.google.com/docs/extensions/faq-and-troubleshooting)).
 
 What's different from the extension: Node 24 (the extension ran on Node 20), firebase-functions 7, firebase-admin 14,
-stripe-node 17 with the API version still pinned to `2022-11-15` so every Firestore document keeps the same shape.
+stripe-node 17 with the extension's API version `2022-11-15` by default, so every Firestore document keeps the same
+shape. Since 0.2.0 you can opt in to a newer Stripe API version (e.g. for 100%-off promotion codes): see
+[Newer Stripe API version](#newer-stripe-api-version).
 
-> Status: 0.1.0 on [npm](https://www.npmjs.com/package/firestore-stripe-payments-kit). Unit, smoke and emulator
+> Status: 0.2.0 (see [CHANGELOG](CHANGELOG.md)); 0.1.0 on [npm](https://www.npmjs.com/package/firestore-stripe-payments-kit). Unit, smoke and emulator
 > integration tests pass (see [Tests](#tests)); not yet deployed against live Stripe by us: try it on a staging
 > project or in Stripe test mode first.
 
 **Docs and migration guide:** https://arvtekearn.github.io/firestore-stripe-payments-kit/ (subscriptions, one-time
-payments, customer portal, webhooks, Firestore schema, Node 24, FAQ).
+payments, customer portal, webhooks, Firestore schema, Node 24, Stripe API version, FAQ).
 
 **Need help migrating?** Open an [issue](https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new) with
 your setup (instance id, region, which features you use).
@@ -126,6 +128,7 @@ Same names and values as the extension, read from the codebase's `.env`:
 | `DELETE_STRIPE_CUSTOMERS` | off | `Auto delete` deletes the Stripe customer when the user or `customers/{uid}` is deleted |
 | `CREATE_CHECKOUT_SESSION_MIN_INSTANCES` | 0 | Warm instances for `createCheckoutSession` |
 | `LOCATION` / `FUNCTION_DEFAULT_REGION` | `us-central1` | Region of all six functions |
+| `STRIPE_API_VERSION` | `2022-11-15` | Kit addition (0.2.0), opt-in: Stripe API version for all calls, e.g. `2026-11-18.endive` or `2023-08-16`. See below |
 | Secret `STRIPE_API_KEY` | | Stripe secret or restricted key (Secret Manager) |
 | Secret `STRIPE_WEBHOOK_SECRET` | | Webhook signing secret `whsec_…` (Secret Manager) |
 
@@ -134,16 +137,46 @@ Fresh install (no extension to migrate): put the settings in `stripe-payments/.e
 (without the `prefix` if you don't need the old names), and create the Stripe webhook endpoint pointing at
 `handleWebhookEvents` with the events listed in the extension's docs.
 
+## Newer Stripe API version
+
+The extension always used Stripe API `2022-11-15`. With it, Checkout rejects a 100%-off promotion code in payment
+mode: Stripe added [no-cost orders](https://docs.stripe.com/changelog/2023-08-16/no-cost-orders-checkout-session) in
+`2023-08-16` ([firebase-tools#10915](https://github.com/firebase/firebase-tools/issues/10915)). To use a newer version,
+add one line to the codebase `.env` and redeploy; remove it to go back:
+
+```
+STRIPE_API_VERSION=2026-11-18.endive
+```
+
+The kit reads both object shapes (webhook payloads follow the API version of the *endpoint* in Stripe, which may differ),
+so the documents it builds keep their fields:
+- subscription docs keep `current_period_start` / `current_period_end` (moved to the items in `2025-03-31.basil`);
+- invoices still go under `subscriptions/{id}/invoices` (basil moved `invoice.subscription` to
+  `invoice.parent.subscription_details`), and the stored invoice gets the old `subscription` and `payment_intent` fields;
+  the PaymentIntent is looked up from `invoice.payments` (one extra API call per invoice event, newer shape only);
+- invoice line prices are read from `pricing.price_details`;
+- mobile subscriptions take the client secret from `latest_invoice.confirmation_secret`;
+- `payment_method_types` in a `checkout_sessions` doc is sent as `allowed_payment_method_types` from `2026-09-30.endive`
+  (Stripe refuses the old parameter there);
+- a payment-mode Checkout Session with nothing to pay (100% off) has no PaymentIntent: the kit writes
+  `payments/{session id}` with `status: "succeeded"`, `amount: 0`, `no_payment_required: true` and the line items.
+
+Objects stored as Stripe sends them (subscription `items`, invoice and PaymentIntent docs) follow your version. Other
+parameters in `checkout_sessions` docs are passed through as they are. Details and the full list of changes checked:
+https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/
+
 ## Tests
 
 ```
-npm test                 # 10 unit tests (jest)
+npm test                 # 41 unit tests (jest), incl. both Stripe object shapes (2022-11-15 and 2026-11-18.endive)
 npm run smoke            # loads the built kit like the Firebase CLI does: 6 functions, triggers, secrets, region
-npm run test:integration # 18 tests: Firebase Emulator Suite + stripe-mock, no Stripe account needed
+npm run test:integration # 23 tests: Firebase Emulator Suite + stripe-mock, no Stripe account needed
+STRIPE_API_VERSION=2026-11-18.endive npm run test:integration   # the same 23 on the newest API version
 ```
-Integration needs Java 21 (Firestore emulator), firebase-tools, and
-[stripe-mock](https://github.com/stripe/stripe-mock) **v0.152.0** (matches the pinned API 2022-11-15; newer releases
-speak the 2025 API). Set `STRIPE_MOCK=/path/to/stripe-mock` and `FIREBASE=/path/to/firebase` if they are not on PATH.
+Integration needs Java 21 (Firestore emulator), firebase-tools, and [stripe-mock](https://github.com/stripe/stripe-mock):
+**v0.152.0** for the default `2022-11-15`, **v0.207.0** for `2026-11-18.endive` (stripe-mock answers in the shape of
+its own release, whatever version is asked). CI runs both. Set `STRIPE_MOCK=/path/to/stripe-mock` and
+`FIREBASE=/path/to/firebase` if they are not on PATH.
 Webhook events are signed locally with the test webhook secret, exactly as Stripe signs them.
 
 What only a real Stripe test account can check: Stripe's own validation (missing `success_url`, wrong price ids),

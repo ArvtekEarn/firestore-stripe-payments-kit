@@ -2,8 +2,11 @@
 # Integration tests with no Stripe account: Firebase Emulator Suite (auth, firestore, functions)
 # running the built kit, and stripe-mock (github.com/stripe/stripe-mock) as the Stripe API.
 # Needs: Node 22, Java 21 (Firestore emulator), stripe-mock on PATH or in STRIPE_MOCK,
-# stripe-mock v0.152.0 (Mar 2023, matches the pinned stripe 11.15 / API 2022-11-15; newer ones speak
-# the 2025 API and fail on removed fields), firebase-tools (npx, no login: demo-* project ids never reach Google).
+# firebase-tools (npx, no login: demo-* project ids never reach Google).
+# Two runs (CI does both):
+#   default API version (2022-11-15): stripe-mock v0.152.0 (Mar 2023, speaks that version's shapes)
+#   STRIPE_API_VERSION=2026-11-18.endive bash integration/run.sh: stripe-mock v0.207.0 (Dec 2026, endive
+#   shapes; it rejects params removed since, e.g. payment_method_types or expand latest_invoice.payment_intent)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 KIT=$PWD
@@ -26,6 +29,7 @@ DELETE_STRIPE_CUSTOMERS="Auto delete"
 STRIPE_API_HOST=localhost
 STRIPE_API_PORT=$PORT
 STRIPE_API_PROTOCOL=http
+STRIPE_API_VERSION=${STRIPE_API_VERSION:-}
 ENV
 cat > "$KIT/.secret.local" <<ENV
 STRIPE_API_KEY=sk_test_stripemock

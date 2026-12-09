@@ -20,7 +20,18 @@ jobs:
       - run: npm test
       - run: node tests/smoke.js
   integration:
+    # Emulator Suite + stripe-mock, once per Stripe API version: the default (the extension's 2022-11-15)
+    # and the newest (STRIPE_API_VERSION opt-in). stripe-mock answers in the shape of its own release.
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: ''
+            mock: 0.152.0
+          - api: 2026-11-18.endive
+            mock: 0.207.0
+    name: integration (${{ matrix.api || 'default 2022-11-15' }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,8 +42,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: stripe-mock v0.152.0
+      - name: stripe-mock v${{ matrix.mock }}
         run: |
-          curl -sSL https://github.com/stripe/stripe-mock/releases/download/v0.152.0/stripe-mock_0.152.0_linux_amd64.tar.gz | tar xz -C /usr/local/bin stripe-mock
+          curl -sSL https://github.com/stripe/stripe-mock/releases/download/v${{ matrix.mock }}/stripe-mock_${{ matrix.mock }}_linux_amd64.tar.gz | tar xz -C /usr/local/bin stripe-mock
       - run: npm ci
       - run: npm run test:integration
+        env:
+          STRIPE_API_VERSION: ${{ matrix.api }}
