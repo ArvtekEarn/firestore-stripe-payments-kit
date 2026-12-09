@@ -1,10 +1,12 @@
-# firestore-stripe-payments-kit
+# firestore-stripe-payments-kit: replacement for the deprecated Firebase Stripe extension
 
 [![ci](https://github.com/ArvtekEarn/firestore-stripe-payments-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ArvtekEarn/firestore-stripe-payments-kit/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/firestore-stripe-payments-kit)](https://www.npmjs.com/package/firestore-stripe-payments-kit)
 
-A maintained replacement for the **Run Payments with Stripe** Firebase Extension
-(`stripe/firestore-stripe-payments`, `invertase/firestore-stripe-payments`), shipped as ordinary Cloud Functions you
-deploy from your own repo. Same Firestore collections, same settings, same function names: your app and the
+A maintained, drop-in replacement for the **Run Payments with Stripe** Firebase Extension
+(`stripe/firestore-stripe-payments`, `invertase/firestore-stripe-payments`), which is archived, with Firebase
+Extensions shutting down on 31 March 2027. It ships as an ordinary Firebase function kit (Cloud Functions) you deploy
+from your own repo. Same Firestore collections, same settings, same function names: your app and the
 `@invertase/firestore-stripe-payments` client SDK keep working unchanged.
 
 Why it exists:
@@ -18,12 +20,12 @@ stripe-node 17 with the extension's API version `2022-11-15` by default, so ever
 shape. Since 0.2.0 you can opt in to a newer Stripe API version (e.g. for 100%-off promotion codes): see
 [Newer Stripe API version](#newer-stripe-api-version).
 
-> Status: 0.2.0 (see [CHANGELOG](CHANGELOG.md)); 0.1.0 on [npm](https://www.npmjs.com/package/firestore-stripe-payments-kit). Unit, smoke and emulator
+> Status: 0.2.0 on [npm](https://www.npmjs.com/package/firestore-stripe-payments-kit) (see [CHANGELOG](CHANGELOG.md)). Unit, smoke and emulator
 > integration tests pass (see [Tests](#tests)); not yet deployed against live Stripe by us: try it on a staging
 > project or in Stripe test mode first.
 
 **Docs and migration guide:** https://arvtekearn.github.io/firestore-stripe-payments-kit/ (subscriptions, one-time
-payments, customer portal, webhooks, Firestore schema, Node 24, Stripe API version, FAQ).
+payments, customer portal, webhooks, Firestore schema, Node 24, Stripe API version, [alternatives](https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/), FAQ).
 
 **Need help migrating?** Open an [issue](https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new) with
 your setup (instance id, region, which features you use).
@@ -57,7 +59,7 @@ uninstalled before the kit deploys (step 4): plan a gap of 2–5 minutes, see "D
      "private": true,
      "main": "index.js",
      "engines": { "node": "24" },
-     "dependencies": { "firestore-stripe-payments-kit": "^0.1.0" }
+     "dependencies": { "firestore-stripe-payments-kit": "^0.2.0" }
    }
    ```
    `index.js`:

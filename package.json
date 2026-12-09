@@ -1,7 +1,7 @@
 {
   "name": "firestore-stripe-payments-kit",
   "version": "0.2.0",
-  "description": "Maintained fork of the archived 'Run Payments with Stripe' Firebase Extension, as a Firebase function kit: same Firestore schema, current firebase-functions, Node 24",
+  "description": "Replacement for the deprecated Firebase Stripe extension (Run Payments with Stripe, firestore-stripe-payments) as a Firebase function kit: maintained fork, same Firestore schema and function names, Node 24",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -22,7 +22,17 @@
     "firestore-stripe-payments",
     "function-kit",
     "firebase-function-kit",
-    "stripe-api-version"
+    "stripe-api-version",
+    "firestore-stripe",
+    "firebase-stripe",
+    "stripe-extension",
+    "firebase-extension",
+    "firebase-extension-replacement",
+    "run-payments-with-stripe",
+    "invertase",
+    "stripe-firebase-extensions",
+    "firebase-functions",
+    "function-kits"
   ],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
