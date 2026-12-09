@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alternatives to invertase/firestore-stripe-payments (Run Payments with Stripe)</title>
+<meta name="description" content="Every way off the archived invertase/firestore-stripe-payments Firebase Extension, compared: stay, this drop-in kit, another kit with its own data model, fork it yourself, or call Stripe directly.">
+<link rel="canonical" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/">
+<meta property="og:type" content="article"><meta property="og:title" content="Alternatives to invertase/firestore-stripe-payments (Run Payments with Stripe)">
+<meta property="og:description" content="Every way off the archived invertase/firestore-stripe-payments Firebase Extension, compared: stay, this drop-in kit, another kit with its own data model, fork it yourself, or call Stripe directly."><meta property="og:url" content="https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#635bff;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#8f88ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Alternatives to invertase/firestore-stripe-payments (Run Payments with Stripe)", "description": "Every way off the archived invertase/firestore-stripe-payments Firebase Extension, compared: stay, this drop-in kit, another kit with its own data model, fork it yourself, or call Stripe directly.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">API version</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
+<main>
+
+<h1>Alternatives to <code>invertase/firestore-stripe-payments</code></h1>
+<p class="lead">The Run Payments with Stripe extension (<code>stripe/firestore-stripe-payments</code>, then
+<code>invertase/firestore-stripe-payments</code>) is archived since June 2026, and Firebase Extensions shut down on
+31 March 2027. There is no official replacement. These are the options, as of 2026-12-09.</p>
+<table>
+<tr><th>Option</th><th>Your app changes?</th><th>Work</th><th>Trade-off</th></tr>
+<tr><td>Stay on the extension</td><td>No</td><td>None now</td><td>Frozen after 31 Mar 2027: no setting or key changes,
+no export; no fixes since June 2026; Node 20.</td></tr>
+<tr><td><strong>This kit</strong> (<a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">firestore-stripe-payments-kit</a>)</td><td>No: same Firestore schema,
+same function names, same webhook URL, same client SDK</td><td>About 10 minutes (<a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/#migrate">guide</a>)</td>
+<td>Community-maintained fork. Stripe API 2022-11-15 by default, newer one opt-in
+(<a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">STRIPE_API_VERSION</a>).</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@dacks_developer/stripe-firestore-sync-kit">@dacks_developer/stripe-firestore-sync-kit</a></td>
+<td>Yes: its own data model</td><td>A rewrite of the Stripe parts of your app</td><td>New kit on the newest Stripe API;
+a fresh start rather than a drop-in.</td></tr>
+<tr><td>Fork the extension yourself</td><td>No, if you keep the schema</td><td>Days: Google's
+<a href="https://firebase.google.com/docs/extensions/publishers/migrate">publisher guide</a> (triggers to 2nd gen,
+params, secrets, IAM)</td><td>You maintain it. This kit is exactly that work, done and tested.</td></tr>
+<tr><td>Call Stripe directly from your own Cloud Functions</td><td>Yes</td><td>Days to weeks</td><td>Full control;
+you rebuild customer sync, webhooks, claims and the portal.</td></tr>
+</table>
+<h2>How to choose</h2>
+<ul>
+<li>Your app already reads <code>customers/{uid}/subscriptions</code> or uses <code>@invertase/firestore-stripe-payments</code>:
+a drop-in keeps all of that. <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/#migrate">Migrate in 10 minutes</a>.</li>
+<li>You are starting a new app: any option works; a fresh data model costs you nothing yet.</li>
+<li>Whatever you pick, export the extension's configuration before 31 March 2027
+(<a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">how</a>).</li>
+</ul>
+<p>Disclosure: this site is the docs of firestore-stripe-payments-kit. Facts about other projects come from their npm
+pages on 2026-12-09; check them there.</p>
+
+<p class="help"><strong>Need help migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with your setup (instance id, region, which features you use).</p>
+</main>
+<footer>Community fork of the Run Payments with Stripe Firebase Extension (Apache-2.0). Not affiliated with Firebase,
+Google, Stripe or Invertase. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a></footer>
+</body></html>

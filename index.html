@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Migrate from Run Payments with Stripe before 31 Mar 2027</title>
-<meta name="description" content="The Run Payments with Stripe Firebase Extension is archived and Firebase Extensions shut down on 31 March 2027. Move to a maintained, open-source function kit in 10 minutes: same Firestore schema, same function names.">
+<title>Firebase Stripe extension deprecated: drop-in replacement for Run Payments with Stripe</title>
+<meta name="description" content="Replacement for the deprecated Run Payments with Stripe Firebase Extension (stripe/ and invertase/firestore-stripe-payments): a maintained, open-source function kit, same Firestore schema and function names. Migrate in 10 minutes, before 31 March 2027.">
 <link rel="canonical" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">
-<meta property="og:type" content="article"><meta property="og:title" content="Migrate from Run Payments with Stripe before 31 Mar 2027">
-<meta property="og:description" content="The Run Payments with Stripe Firebase Extension is archived and Firebase Extensions shut down on 31 March 2027. Move to a maintained, open-source function kit in 10 minutes: same Firestore schema, same function names."><meta property="og:url" content="https://arvtekearn.github.io/firestore-stripe-payments-kit/">
+<meta property="og:type" content="article"><meta property="og:title" content="Firebase Stripe extension deprecated: drop-in replacement for Run Payments with Stripe">
+<meta property="og:description" content="Replacement for the deprecated Run Payments with Stripe Firebase Extension (stripe/ and invertase/firestore-stripe-payments): a maintained, open-source function kit, same Firestore schema and function names. Migrate in 10 minutes, before 31 March 2027."><meta property="og:url" content="https://arvtekearn.github.io/firestore-stripe-payments-kit/">
 <style>
 :root{--fg:#1d2330;--mut:#5b6475;--acc:#635bff;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
 @media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#8f88ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
@@ -22,12 +22,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid 
 .lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
 .cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
 footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
-</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrate from Run Payments with Stripe before 31 Mar 2027", "description": "The Run Payments with Stripe Firebase Extension is archived and Firebase Extensions shut down on 31 March 2027. Move to a maintained, open-source function kit in 10 minutes: same Firestore schema, same function names.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/", "dateModified": "2026-12-09"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "firestore-stripe-payments-kit", "codeRepository": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit", "license": "https://www.apache.org/licenses/LICENSE-2.0", "programmingLanguage": "TypeScript", "runtimePlatform": "Node.js 24"}</script>
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Firebase Stripe extension deprecated: drop-in replacement for Run Payments with Stripe", "description": "Replacement for the deprecated Run Payments with Stripe Firebase Extension (stripe/ and invertase/firestore-stripe-payments): a maintained, open-source function kit, same Firestore schema and function names. Migrate in 10 minutes, before 31 March 2027.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/", "dateModified": "2026-12-09"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "firestore-stripe-payments-kit", "codeRepository": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit", "license": "https://www.apache.org/licenses/LICENSE-2.0", "programmingLanguage": "TypeScript", "runtimePlatform": "Node.js 24"}</script>
 </head><body>
-<header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">API version</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
+<header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">API version</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
 <main>
 
-<h1>Migrate from &ldquo;Run Payments with Stripe&rdquo; before 31 March 2027</h1>
+<h1>The Firebase Stripe extension is deprecated: a drop-in replacement for &ldquo;Run Payments with Stripe&rdquo;</h1>
 <p class="lead">A free, open-source (Apache-2.0) replacement for the <code>firestore-stripe-payments</code> Firebase
 Extension, shipped as ordinary Cloud Functions you deploy from your own repo. Same Firestore collections, same
 settings, same function names: your app and the <code>@invertase/firestore-stripe-payments</code> client SDK keep
@@ -119,10 +119,11 @@ firebase ext:install invertase/firestore-stripe-payments</code></pre>
 <li><a href="webhooks/">Webhooks</a>: same endpoint, same events, same signing secret.</li>
 <li><a href="firestore-schema/">Firestore schema</a>: unchanged, document by document.</li>
 <li><a href="node-24-firebase-functions-7/">Node 24 / firebase-functions 7</a>: what changed under the hood.</li>
+<li><a href="alternatives/">Alternatives</a>: every way off the extension, compared.</li>
 <li><a href="faq/">FAQ</a>.</li>
 </ul>
 <h2>Status</h2>
-<p>Version 0.1.0 on <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a>. 10 unit tests, a deploy-discovery smoke test and 18 integration tests on
+<p>Version 0.2.0 on <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a>. 41 unit tests, a deploy-discovery smoke test and 23 integration tests on
 the Firebase Emulator Suite with stripe-mock pass on Node 22 and 24 (<a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/actions">CI</a>). It has not yet
 been run against live Stripe in production by us: test it on a staging project or in Stripe test mode first, and
 report anything odd on GitHub.</p>
