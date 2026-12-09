@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firebase exit kits: maintained replacements for abandoned Firebase Extensions</title>
+<meta name="description" content="Free, open-source function kits for third-party Firebase Extensions whose publisher stopped maintaining them: Stripe payments, Mailchimp, Twilio. Same Firestore schema, same function names, Node 24.">
+<link rel="canonical" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/">
+<meta property="og:type" content="article"><meta property="og:title" content="Firebase exit kits: maintained replacements for abandoned Firebase Extensions">
+<meta property="og:description" content="Free, open-source function kits for third-party Firebase Extensions whose publisher stopped maintaining them: Stripe payments, Mailchimp, Twilio. Same Firestore schema, same function names, Node 24."><meta property="og:url" content="https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#635bff;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#8f88ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Firebase exit kits: maintained replacements for abandoned Firebase Extensions", "description": "Free, open-source function kits for third-party Firebase Extensions whose publisher stopped maintaining them: Stripe payments, Mailchimp, Twilio. Same Firestore schema, same function names, Node 24.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/", "dateModified": "2026-12-09"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">API version</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/">Other extensions</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
+<main>
+<h1>Firebase exit kits</h1>
+<p class="lead">Firebase Extensions shut down on 31 March 2027. Firebase and some publishers ship function kits to replace
+theirs; these third-party extensions got none, so we maintain one.</p>
+<table><tr><th>Extension</th><th>Why it needs a kit</th><th>Kit</th></tr><tr><td>Run Payments with Stripe<br><small>Stripe / Invertase, 16.3K+ / 6.6K+ installs</small></td><td>Repo archived June 2026</td><td><a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit"><code>firestore-stripe-payments-kit</code></a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a></td></tr><tr><td>Manage Marketing with Mailchimp<br><small>Mailchimp, 3.4K+ installs</small></td><td>Still on Node 18 (decommissioned); publisher silent since Jan 2024</td><td><a href="https://github.com/ArvtekEarn/mailchimp-firebase-sync-kit"><code>mailchimp-firebase-sync-kit</code></a> &middot; <a href="https://www.npmjs.com/package/mailchimp-firebase-sync-kit">npm</a></td></tr><tr><td>Send Messages with Twilio<br><small>Twilio, 1.8K+ installs</small></td><td>Repo archived Jan 2026; still on Node 18</td><td><a href="https://github.com/ArvtekEarn/twilio-send-message-kit"><code>twilio-send-message-kit</code></a> &middot; <a href="https://www.npmjs.com/package/twilio-send-message-kit">npm</a></td></tr></table>
+<h2>What every kit keeps the same</h2>
+<ul><li>The extension's params as environment variables, read from the file <code>firebase ext:export</code> writes.</li>
+<li>The function names, so webhook URLs and callables in your app don't change.</li>
+<li>The Firestore documents the extension read and wrote.</li></ul>
+<p>Each kit runs on Node 24 and firebase-functions 7, is Apache-2.0 like the extension it replaces, and comes with a rollback
+path. Not affiliated with Firebase, Google or the publishers.</p>
+<h2>Using another extension with no successor?</h2>
+<p>Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with the extension's name: the next kit goes to the one most
+people ask for.</p>
+<p class="help"><strong>Need help migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with your setup (instance id, region, which features you use).</p>
+</main>
+<footer>Community fork of the Run Payments with Stripe Firebase Extension (Apache-2.0). Not affiliated with Firebase,
+Google, Stripe or Invertase. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a></footer>
+</body></html>
