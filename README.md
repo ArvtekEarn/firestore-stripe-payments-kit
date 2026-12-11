@@ -188,3 +188,7 @@ real `whsec_` signatures from Stripe's servers, hosted Checkout and Customer Por
 
 Apache-2.0, as the original. Fork of [invertase/stripe-firebase-extensions](https://github.com/invertase/stripe-firebase-extensions)
 (© Stripe, Inc. and Invertase); see `NOTICE`.
+
+---
+
+Built with AI coding agents; every release is reviewed and approved by the maintainer.
