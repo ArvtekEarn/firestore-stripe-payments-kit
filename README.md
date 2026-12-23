@@ -32,7 +32,12 @@ your setup (instance id, region, which features you use).
 
 ## Migrate from the extension in 10 minutes
 
-You need firebase-tools ≥ 15.38 and the project on the Blaze plan (it already is if the extension runs).
+You need firebase-tools 15.38 to 15.40 and the project on the Blaze plan (it already is if the extension runs).
+
+> **firebase-tools 16:** version 16.0 (16 Dec 2026) rejects the `prefix` key used in step 3
+> (`'prefix' is not supported in firebase.json functions configuration`). Until the kit has a release that keeps the
+> extension's function names without it, run the steps with 15.40.0: `npx firebase-tools@15.40.0 <command>` in place
+> of `firebase <command>`.
 The steps assume the default instance id `firestore-stripe-payments`; use yours if you renamed it (`firebase ext:list`).
 
 **The trick:** the codebase gets the prefix `ext-firestore-stripe-payments`, so the six functions get exactly the
@@ -175,7 +180,7 @@ npm run smoke            # loads the built kit like the Firebase CLI does: 6 fun
 npm run test:integration # 23 tests: Firebase Emulator Suite + stripe-mock, no Stripe account needed
 STRIPE_API_VERSION=2026-11-18.endive npm run test:integration   # the same 23 on the newest API version
 ```
-Integration needs Java 21 (Firestore emulator), firebase-tools, and [stripe-mock](https://github.com/stripe/stripe-mock):
+Integration needs Java 21 (Firestore emulator), firebase-tools 15.40.0 (pinned in `integration/run.sh`), and [stripe-mock](https://github.com/stripe/stripe-mock):
 **v0.152.0** for the default `2022-11-15`, **v0.207.0** for `2026-11-18.endive` (stripe-mock answers in the shape of
 its own release, whatever version is asked). CI runs both. Set `STRIPE_MOCK=/path/to/stripe-mock` and
 `FIREBASE=/path/to/firebase` if they are not on PATH.

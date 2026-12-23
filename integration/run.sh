@@ -13,7 +13,9 @@ KIT=$PWD
 STRIPE_MOCK=${STRIPE_MOCK:-stripe-mock}
 PORT=${STRIPE_MOCK_PORT:-12111}
 export STRIPE_MOCK_PORT=$PORT
-FIREBASE=${FIREBASE:-"npx -y firebase-tools@latest"}
+# Pinned: firebase-tools 16.0 (16 Dec 2026) rejects "prefix" in firebase.json functions configs and needs Java 25.
+# 15.40.0 is the last release that accepts it. Override with FIREBASE="npx -y firebase-tools@<version>".
+FIREBASE=${FIREBASE:-"npx -y firebase-tools@15.40.0"}
 npm run build >/dev/null
 "$STRIPE_MOCK" -http-port $((PORT+2)) -https-port $((PORT+3)) >/tmp/stripe-mock.log 2>&1 &
 SM_PID=$!
