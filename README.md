@@ -191,4 +191,4 @@ Apache-2.0, as the original. Fork of [invertase/stripe-firebase-extensions](http
 
 ---
 
-Built with AI coding agents; every release is reviewed and approved by the maintainer.
+Built with AI coding agents.
