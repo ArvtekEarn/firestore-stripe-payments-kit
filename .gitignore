@@ -3,3 +3,5 @@ lib/
 .env.local
 .secret.local
 *.log
+integration/codebase/
+integration/firebase.prefix.json

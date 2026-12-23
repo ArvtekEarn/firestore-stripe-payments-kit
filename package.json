@@ -1,6 +1,6 @@
 {
   "name": "firestore-stripe-payments-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Replacement for the deprecated Firebase Stripe extension (Run Payments with Stripe, firestore-stripe-payments) as a Firebase function kit: maintained fork, same Firestore schema and function names, Node 24",
   "license": "Apache-2.0",
   "repository": {

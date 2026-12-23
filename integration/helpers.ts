@@ -4,8 +4,8 @@ import { getFirestore, DocumentReference } from 'firebase-admin/firestore';
 import Stripe from 'stripe';
 
 export const PROJECT = 'demo-kit';
-// Deployed with the codebase prefix from the README, so names (and URLs) are the extension's.
-export const FUNCTIONS = `http://127.0.0.1:5001/${PROJECT}/us-central1/ext-firestore-stripe-payments`;
+// Deployed as in the README, so names (and URLs) are the extension's.
+export const FUNCTIONS = `http://127.0.0.1:5001/${PROJECT}/us-central1/ext-${process.env.INSTANCE_ID || 'firestore-stripe-payments'}`;
 export const WEBHOOK_SECRET = 'whsec_integration';
 
 if (!getApps().length) initializeApp({ projectId: PROJECT });

@@ -1,16 +1,12 @@
 {
   "functions": [
     {
-      "source": "..",
+      "source": "codebase",
       "codebase": "kit",
       "ignore": [
         "node_modules",
-        "integration",
-        "tests",
-        "src",
-        ".git"
-      ],
-      "prefix": "ext-firestore-stripe-payments"
+        "*.tgz"
+      ]
     }
   ],
   "emulators": {

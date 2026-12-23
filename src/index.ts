@@ -38,6 +38,7 @@ import {
   insertPaymentRecord,
 } from './utils';
 import { handleCheckoutSessionCreation } from './handlers/checkout-session-creation';
+import { nestUnderExtensionNames } from './extension-names';
 
 admin.initializeApp();
 
@@ -335,3 +336,12 @@ export const onCustomerDataDeleted = withSecrets.firestore
     const { stripeId } = snap.data();
     await deleteStripeCustomer({ uid: context.params.uid, stripeId });
   });
+
+/**
+ * Kit addition (0.3.0): the same functions under the extension's names, for the codebase's index.js:
+ *   module.exports = require('firestore-stripe-payments-kit').withExtensionNames('firestore-stripe-payments');
+ * Not deployed itself (Firebase deploys only exports that carry an __endpoint).
+ */
+export function withExtensionNames(instanceId?: string): Record<string, any> {
+  return nestUnderExtensionNames(exports, instanceId);
+}
