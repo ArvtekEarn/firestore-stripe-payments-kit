@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid 
 .lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
 .cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
 footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
-</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Firebase Stripe extension deprecated: drop-in replacement for Run Payments with Stripe", "description": "Replacement for the deprecated Run Payments with Stripe Firebase Extension (stripe/ and invertase/firestore-stripe-payments): a maintained, open-source function kit, same Firestore schema and function names. Migrate in 10 minutes, before 31 March 2027.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/", "dateModified": "2026-12-09"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "firestore-stripe-payments-kit", "codeRepository": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit", "license": "https://www.apache.org/licenses/LICENSE-2.0", "programmingLanguage": "TypeScript", "runtimePlatform": "Node.js 24"}</script>
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Firebase Stripe extension deprecated: drop-in replacement for Run Payments with Stripe", "description": "Replacement for the deprecated Run Payments with Stripe Firebase Extension (stripe/ and invertase/firestore-stripe-payments): a maintained, open-source function kit, same Firestore schema and function names. Migrate in 10 minutes, before 31 March 2027.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/", "dateModified": "2026-12-23"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "firestore-stripe-payments-kit", "codeRepository": "https://github.com/ArvtekEarn/firestore-stripe-payments-kit", "license": "https://www.apache.org/licenses/LICENSE-2.0", "programmingLanguage": "TypeScript", "runtimePlatform": "Node.js 24"}</script>
 </head><body>
 <header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">API version</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/">Other extensions</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
 <main>
@@ -49,18 +49,18 @@ firebase-functions 7 (<a href="node-24-firebase-functions-7/">details</a>).</li>
 
 <h2 id="migrate">The 10-minute migration</h2>
 
-<p>You need firebase-tools &ge; 15.38 and the project on the Blaze plan (it already is if the extension runs).
+<p>You need firebase-tools 15.38 or later, 16.x included (tested in the emulator on 15.40.0 and 16.0.1), and the project on
+the Blaze plan (it already is if the extension runs).
 The steps assume the default instance id <code>firestore-stripe-payments</code>; use yours if you renamed it
 (<code>firebase ext:list</code>).</p>
-<p><strong>The trick:</strong> the new codebase gets the prefix <code>ext-firestore-stripe-payments</code>, so the six
-functions keep exactly the extension's names (<code>ext-firestore-stripe-payments-handleWebhookEvents</code>,
+<p><strong>The trick:</strong> <code>withExtensionNames('firestore-stripe-payments')</code> in step 2 exports the six
+functions under exactly the extension's names (<code>ext-firestore-stripe-payments-handleWebhookEvents</code>,
 <code>...-createPortalLink</code>, ...). The webhook URL in Stripe and the callable name in your app stay the same.</p>
 
 <h3>1. Export the extension's config</h3>
 <p>This writes the params, secret references and region into a new folder, and relabels the extension's secrets so
 uninstalling it does not delete them. Answer <strong>Y</strong> when it asks to migrate secrets.</p>
-<pre><code>firebase experiments:enable extMigrationFeatures
-firebase ext:export --mode functions --instance firestore-stripe-payments --outputDir stripe-payments</code></pre>
+<pre><code>firebase ext:export --mode functions --instance firestore-stripe-payments --outputDir stripe-payments</code></pre>
 <p>You get <code>stripe-payments/.env.&lt;project-id&gt;</code> with <code>PRODUCTS_COLLECTION</code>,
 <code>CUSTOMERS_COLLECTION</code>, <code>SYNC_USERS_ON_CREATE</code>, <code>DELETE_STRIPE_CUSTOMERS</code>,
 <code>STRIPE_CONFIG_COLLECTION</code>, <code>CREATE_CHECKOUT_SESSION_MIN_INSTANCES</code>, the region, and references to
@@ -74,21 +74,23 @@ names. Keep a copy of this file: it is also your rollback.</p>
   "private": true,
   "main": "index.js",
   "engines": { "node": "24" },
-  "dependencies": { "firestore-stripe-payments-kit": "^0.2.0" }
+  "dependencies": { "firestore-stripe-payments-kit": "^0.3.0" }
 }</code></pre>
 <p>and an <code>index.js</code>:</p>
-<pre><code>module.exports = require('firestore-stripe-payments-kit');</code></pre>
+<pre><code>module.exports = require('firestore-stripe-payments-kit').withExtensionNames('firestore-stripe-payments');</code></pre>
 <p>Then <code>cd stripe-payments &amp;&amp; npm install</code>.</p>
 
 <h3>3. Register it in firebase.json</h3>
 <pre><code>"functions": [
   { "source": "functions", "codebase": "default" },
-  { "source": "stripe-payments", "codebase": "stripe-payments", "prefix": "ext-firestore-stripe-payments" }
+  { "source": "stripe-payments", "codebase": "stripe-payments" }
 ]</code></pre>
 
 <h3>4. Swap: uninstall the extension, deploy the kit</h3>
-<pre><code>firebase ext:uninstall firestore-stripe-payments
+<pre><code>firebase ext:uninstall firestore-stripe-payments --immediate
 firebase deploy --only functions:stripe-payments</code></pre>
+<p><code>--immediate</code> matters: without it, <code>ext:uninstall</code> only edits <code>firebase.json</code> and the extension
+stays installed.</p>
 <p>The function URLs come back identical, so there is nothing to change in the Stripe dashboard. Plan a gap of
 2&ndash;5 minutes between the two commands (see below).</p>
 
@@ -104,11 +106,27 @@ during the gap get their Stripe customer created on their first checkout (the ki
 fly, as the extension did).</p>
 
 <h3>Rollback</h3>
-<p>Delete the kit's functions and reinstall the extension with the values from the <code>.env</code> you kept in
+<p>Remove the codebase from <code>firebase.json</code>, delete the kit's functions and reinstall the extension with the values from the <code>.env</code> you kept in
 step 1 (the secrets are still in Secret Manager):</p>
 <pre><code>firebase functions:delete --force ext-firestore-stripe-payments-createCustomer ext-firestore-stripe-payments-createCheckoutSession ext-firestore-stripe-payments-createPortalLink ext-firestore-stripe-payments-handleWebhookEvents ext-firestore-stripe-payments-onUserDeleted ext-firestore-stripe-payments-onCustomerDataDeleted
-firebase ext:install invertase/firestore-stripe-payments</code></pre>
+firebase ext:install invertase/firestore-stripe-payments
+firebase deploy --only extensions</code></pre>
 <p>Rollback only works until 31 March 2027: after that, extensions can no longer be installed or configured.</p>
+
+<h3 id="prefix">'prefix' is not supported in firebase.json functions configuration</h3>
+<p>firebase-tools 16.0.0 (16 December 2026) stops with this error, in deploys and in the emulator, if <code>firebase.json</code> still has
+the <code>"prefix"</code> key that this guide used before kit 0.3.0. The key was
+<a href="https://github.com/firebase/firebase-tools/pull/11645">removed on purpose</a>. To move to 16:</p>
+<ol>
+<li>In <code>stripe-payments/</code>: <code>npm install firestore-stripe-payments-kit@^0.3.0</code></li>
+<li>In <code>stripe-payments/index.js</code>: <code>module.exports = require('firestore-stripe-payments-kit').withExtensionNames('firestore-stripe-payments');</code></li>
+<li>Delete <code>"prefix"</code> from <code>firebase.json</code> (keeping both doubles the names on 15.x).</li>
+<li><code>firebase deploy --only functions:stripe-payments</code>. The names are the same, so the functions are updated in place.</li>
+</ol>
+<p>It works because the Firebase SDK joins
+<a href="https://firebase.google.com/docs/functions/organize-functions">nested export groups</a> with a dash: in any codebase,
+<code>exports.my = { prefix: { fn } }</code> deploys as <code>my-prefix-fn</code>. Setups with <code>prefix</code> on
+firebase-tools 15 keep working.</p>
 
 
 <h2>What the kit covers</h2>
@@ -123,14 +141,14 @@ firebase ext:install invertase/firestore-stripe-payments</code></pre>
 <li><a href="faq/">FAQ</a>.</li>
 </ul>
 <h2>Status</h2>
-<p>Version 0.2.0 on <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a>. 41 unit tests, a deploy-discovery smoke test and 23 integration tests on
-the Firebase Emulator Suite with stripe-mock pass on Node 22 and 24 (<a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/actions">CI</a>). It has not yet
+<p>Version 0.3.0 on <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a>. 50 unit tests, a deploy-discovery smoke test and 23 integration tests on
+the Firebase Emulator Suite with stripe-mock pass, the latter on firebase-tools 15.40.0 and 16.0.1 (<a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/actions">CI</a>). It has not yet
 been run against live Stripe in production by us: test it on a staging project or in Stripe test mode first, and
 report anything odd on GitHub.</p>
 
 <p class="help"><strong>Need help migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with your setup (instance id, region, which features you use).</p>
 </main>
 <footer>Community fork of the Run Payments with Stripe Firebase Extension (Apache-2.0). Not affiliated with Firebase,
-Google, Stripe or Invertase. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a><br>
+Google, Stripe or Invertase. Updated 2026-12-23. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a><br>
 Also using the Mailchimp extension? Same migration: <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a>.</footer>
 </body></html>

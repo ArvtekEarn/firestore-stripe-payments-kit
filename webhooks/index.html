@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid 
 .lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
 .cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
 footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
-</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Stripe webhooks after the Firebase extension: same URL, same events", "description": "Migrating from the Run Payments with Stripe extension without touching the Stripe webhook: same handleWebhookEvents URL, same events, same signing secret.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/", "dateModified": "2026-12-09"}</script>
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Stripe webhooks after the Firebase extension: same URL, same events", "description": "Migrating from the Run Payments with Stripe extension without touching the Stripe webhook: same handleWebhookEvents URL, same events, same signing secret.", "url": "https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/", "dateModified": "2026-12-23"}</script>
 </head><body>
 <header><a class="brand" href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">firestore-stripe-payments-kit</a><nav><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/">Home</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/subscriptions/">Subscriptions</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/one-time-payments/">One-time payments</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/customer-portal/">Customer portal</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/webhooks/">Webhooks</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firestore-schema/">Firestore schema</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/node-24-firebase-functions-7/">Node 24</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/">API version</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/extensions-shutdown/">Shutdown</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/alternatives/">Alternatives</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/faq/">FAQ</a> <a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/firebase-exit-kits/">Other extensions</a> <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">GitHub</a></nav></header>
 <main>
@@ -30,7 +30,7 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top
 <h1>Webhooks: nothing to change in Stripe</h1>
 <p class="lead">The extension's webhook endpoint is
 <code>https://&lt;region&gt;-&lt;project-id&gt;.cloudfunctions.net/ext-firestore-stripe-payments-handleWebhookEvents</code>.
-Deployed with the codebase prefix <code>ext-firestore-stripe-payments</code>, the kit's function has the same name,
+Deployed with <code>withExtensionNames('firestore-stripe-payments')</code>, the kit's function has the same name,
 so the same URL.</p>
 <h2>Signing secret</h2>
 <p><code>firebase ext:export --mode functions</code> keeps the existing <code>STRIPE_WEBHOOK_SECRET</code> in Secret
@@ -47,13 +47,13 @@ Manager and points the kit at it. Signatures keep verifying; nothing to rotate.<
 <p>Between <code>ext:uninstall</code> and the end of the deploy the URL returns errors for a few minutes. Stripe
 retries failed deliveries automatically for up to 3 days, so no event is lost.</p>
 <h2>Using new function names instead</h2>
-<p>Deploy without the prefix, then edit the existing endpoint in Stripe &rarr; Developers &rarr; Webhooks and replace
+<p>Deploy without <code>withExtensionNames</code>, then edit the existing endpoint in Stripe &rarr; Developers &rarr; Webhooks and replace
 the URL with <code>.../handleWebhookEvents</code>. Editing (not recreating) the endpoint keeps its signing secret.</p>
 <p><a href="https://arvtekearn.github.io/firestore-stripe-payments-kit/#migrate">Migrate in 10 minutes &rarr;</a></p>
 
 <p class="help"><strong>Need help migrating?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit/issues/new">GitHub</a> with your setup (instance id, region, which features you use).</p>
 </main>
 <footer>Community fork of the Run Payments with Stripe Firebase Extension (Apache-2.0). Not affiliated with Firebase,
-Google, Stripe or Invertase. Updated 2026-12-09. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a><br>
+Google, Stripe or Invertase. Updated 2026-12-23. <a href="https://github.com/ArvtekEarn/firestore-stripe-payments-kit">Source</a> &middot; <a href="https://www.npmjs.com/package/firestore-stripe-payments-kit">npm</a><br>
 Also using the Mailchimp extension? Same migration: <a href="https://arvtekearn.github.io/mailchimp-firebase-sync-kit/">mailchimp-firebase-sync-kit</a>.</footer>
 </body></html>
