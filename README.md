@@ -20,7 +20,7 @@ stripe-node 17 with the extension's API version `2022-11-15` by default, so ever
 shape. Since 0.2.0 you can opt in to a newer Stripe API version (e.g. for 100%-off promotion codes): see
 [Newer Stripe API version](#newer-stripe-api-version).
 
-> Status: 0.2.0 on [npm](https://www.npmjs.com/package/firestore-stripe-payments-kit) (see [CHANGELOG](CHANGELOG.md)). Unit, smoke and emulator
+> Status: 0.3.0 on [npm](https://www.npmjs.com/package/firestore-stripe-payments-kit) (see [CHANGELOG](CHANGELOG.md)). Unit, smoke and emulator
 > integration tests pass (see [Tests](#tests)); not yet deployed against live Stripe by us: try it on a staging
 > project or in Stripe test mode first.
 
@@ -32,15 +32,11 @@ your setup (instance id, region, which features you use).
 
 ## Migrate from the extension in 10 minutes
 
-You need firebase-tools 15.38 to 15.40 and the project on the Blaze plan (it already is if the extension runs).
-
-> **firebase-tools 16:** version 16.0 (16 Dec 2026) rejects the `prefix` key used in step 3
-> (`'prefix' is not supported in firebase.json functions configuration`). Until the kit has a release that keeps the
-> extension's function names without it, run the steps with 15.40.0: `npx firebase-tools@15.40.0 <command>` in place
-> of `firebase <command>`.
+You need firebase-tools 15.38 or later, 16.x included (tested in the emulator on 15.40.0 and 16.0.1), and the project on
+the Blaze plan (it already is if the extension runs).
 The steps assume the default instance id `firestore-stripe-payments`; use yours if you renamed it (`firebase ext:list`).
 
-**The trick:** the codebase gets the prefix `ext-firestore-stripe-payments`, so the six functions get exactly the
+**The trick:** `withExtensionNames('firestore-stripe-payments')` in step 2 exports the six functions under exactly the
 extension's names: `ext-firestore-stripe-payments-handleWebhookEvents`, `...-createPortalLink`, etc. The webhook URL
 in Stripe and the callable name in your app stay the same. Because the names are the same, the extension must be
 uninstalled before the kit deploys (step 4): plan a gap of 2–5 minutes, see "During the gap" below.
@@ -48,7 +44,6 @@ uninstalled before the kit deploys (step 4): plan a gap of 2–5 minutes, see "D
 1. **Export the extension's config** (params, secret references, region) into a new codebase folder. The command also
    relabels the extension's secrets so uninstalling it does not delete them. Answer **Y** when it asks to migrate secrets.
    ```
-   firebase experiments:enable extMigrationFeatures
    firebase ext:export --mode functions --instance firestore-stripe-payments --outputDir stripe-payments
    ```
    You get `stripe-payments/.env.<project-id>` with `PRODUCTS_COLLECTION`, `CUSTOMERS_COLLECTION`,
@@ -64,12 +59,12 @@ uninstalled before the kit deploys (step 4): plan a gap of 2–5 minutes, see "D
      "private": true,
      "main": "index.js",
      "engines": { "node": "24" },
-     "dependencies": { "firestore-stripe-payments-kit": "^0.2.0" }
+     "dependencies": { "firestore-stripe-payments-kit": "^0.3.0" }
    }
    ```
    `index.js`:
    ```js
-   module.exports = require('firestore-stripe-payments-kit');
+   module.exports = require('firestore-stripe-payments-kit').withExtensionNames('firestore-stripe-payments');
    ```
    Then `cd stripe-payments && npm install`.
 
@@ -77,17 +72,18 @@ uninstalled before the kit deploys (step 4): plan a gap of 2–5 minutes, see "D
    ```json
    "functions": [
      { "source": "functions", "codebase": "default" },
-     { "source": "stripe-payments", "codebase": "stripe-payments", "prefix": "ext-firestore-stripe-payments" }
+     { "source": "stripe-payments", "codebase": "stripe-payments" }
    ]
    ```
 
 4. **Swap:** uninstall the extension, then deploy the kit right after.
    ```
-   firebase ext:uninstall firestore-stripe-payments
+   firebase ext:uninstall firestore-stripe-payments --immediate
    firebase deploy --only functions:stripe-payments
    ```
+   `--immediate` matters: without it, `ext:uninstall` only edits `firebase.json` and the extension stays installed.
    The function URLs come back identical, so **there is nothing to change in the Stripe dashboard**. If you'd rather use
-   new names (no prefix), deploy first, then edit the existing endpoint in Stripe → Developers → Webhooks and replace the
+   new names (`index.js` without `withExtensionNames`), deploy first, then edit the existing endpoint in Stripe → Developers → Webhooks and replace the
    URL with `https://<region>-<project-id>.cloudfunctions.net/handleWebhookEvents`. Editing the endpoint keeps its
    signing secret. Then change the callable name in your app to `createPortalLink`.
 
@@ -99,13 +95,28 @@ uninstalled before the kit deploys (step 4): plan a gap of 2–5 minutes, see "D
 processed: the user clicks "pay" again. Users who sign up during the gap get their Stripe customer created on their
 first checkout (the kit creates missing customers on the fly, as the extension did).
 
-**Rollback.** Delete the kit's functions and reinstall the extension with the same settings:
+**Rollback.** Remove the codebase from `firebase.json`, delete the kit's functions and reinstall the extension with the same settings:
 ```
 firebase functions:delete --force ext-firestore-stripe-payments-createCustomer ext-firestore-stripe-payments-createCheckoutSession ext-firestore-stripe-payments-createPortalLink ext-firestore-stripe-payments-handleWebhookEvents ext-firestore-stripe-payments-onUserDeleted ext-firestore-stripe-payments-onCustomerDataDeleted
 firebase ext:install invertase/firestore-stripe-payments
+firebase deploy --only extensions
 ```
 Re-enter the values from the `.env` you kept in step 1 (the secrets still exist in Secret Manager). Rollback only
 works until 31 Mar 2027: after that, extensions can no longer be installed or configured.
+
+### Already migrated with `"prefix"` in firebase.json?
+
+Guides before 0.3.0 put `"prefix": "ext-firestore-stripe-payments"` in `firebase.json`. firebase-tools 16 refuses that key:
+`'prefix' is not supported in firebase.json functions configuration.` To move to 16, in one go:
+1. `npm install firestore-stripe-payments-kit@^0.3.0` in `stripe-payments/`;
+2. in `stripe-payments/index.js`: `module.exports = require('firestore-stripe-payments-kit').withExtensionNames('firestore-stripe-payments');`
+3. delete the `"prefix"` line from `firebase.json` (keeping both would double the names on 15.x);
+4. `firebase deploy --only functions:stripe-payments`. The names are the same, so the functions are updated in place.
+
+Staying on 15.x with `prefix` keeps working with this version too.
+
+`firebase ext:migrate` is not a way to install this kit: it names functions `kit-<instance id>-…`, and refuses 1st-gen
+functions, which this kit uses, like the extension.
 
 ### Stay on the extension, or move?
 
@@ -141,7 +152,7 @@ Same names and values as the extension, read from the codebase's `.env`:
 
 Fresh install (no extension to migrate): put the settings in `stripe-payments/.env`, then
 `firebase functions:secrets:set STRIPE_API_KEY` and `firebase functions:secrets:set STRIPE_WEBHOOK_SECRET`, deploy
-(without the `prefix` if you don't need the old names), and create the Stripe webhook endpoint pointing at
+(with a plain `module.exports = require('firestore-stripe-payments-kit');` in `index.js` if you don't need the old names), and create the Stripe webhook endpoint pointing at
 `handleWebhookEvents` with the events listed in the extension's docs.
 
 ## Newer Stripe API version
@@ -175,12 +186,14 @@ https://arvtekearn.github.io/firestore-stripe-payments-kit/stripe-api-version/
 ## Tests
 
 ```
-npm test                 # 41 unit tests (jest), incl. both Stripe object shapes (2022-11-15 and 2026-11-18.endive)
+npm test                 # 50 unit tests (jest), incl. both Stripe object shapes (2022-11-15 and 2026-11-18.endive)
 npm run smoke            # loads the built kit like the Firebase CLI does: 6 functions, triggers, secrets, region
 npm run test:integration # 23 tests: Firebase Emulator Suite + stripe-mock, no Stripe account needed
 STRIPE_API_VERSION=2026-11-18.endive npm run test:integration   # the same 23 on the newest API version
 ```
-Integration needs Java 21 (Firestore emulator), firebase-tools 15.40.0 (pinned in `integration/run.sh`), and [stripe-mock](https://github.com/stripe/stripe-mock):
+CI runs the integration tests on firebase-tools 15.40.0 and 16.0.1, with the packed kit installed in a codebase as in the
+guide (`FIREBASE_TOOLS_VERSION=15.40.0 npm run test:integration` picks the version; `NAMES=prefix` tests the old setup).
+Integration needs Java 25 with firebase-tools 16 (Java 21 is enough for 15.x) and [stripe-mock](https://github.com/stripe/stripe-mock):
 **v0.152.0** for the default `2022-11-15`, **v0.207.0** for `2026-11-18.endive` (stripe-mock answers in the shape of
 its own release, whatever version is asked). CI runs both. Set `STRIPE_MOCK=/path/to/stripe-mock` and
 `FIREBASE=/path/to/firebase` if they are not on PATH.
